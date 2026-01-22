@@ -1,0 +1,23 @@
+Server:
+gcc -Wall -pthread -o ek_server server/server.c common/cards.c common/game.c common/protocol.c
+
+Client:
+gcc -Wall -o ek_client client/client_main.c client/client_ui_ncurses.c common/cards.c common/game.c common/protocol.c -lncurses
+
+Rulare server:
+./ek_server 5555
+
+Local
+Player 1:
+./ek_client 127.0.0.1 5555 John
+
+Player 2:
+./ek_client 127.0.0.1 5555 Maria
+------------------------------------------------------------------------------
+ip a
+laptop
+./ek_client 192.168.1.5 5555 John
+vm
+./ek_client 192.168.1.5 5555 Alex
+
+10.133.42.82
