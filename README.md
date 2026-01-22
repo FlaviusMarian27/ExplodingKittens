@@ -1,20 +1,20 @@
-# Exploding Kittens – variantă simplificată
+# Exploding Kittens – Simplified Version
 ## C / TCP Sockets / ncurses
 
-Acest proiect implementează o versiune simplificată a jocului **Exploding Kittens**, scrisă în **C**, folosind:
-- arhitectură **client–server**
-- comunicare prin **TCP sockets**
-- interfață text în terminal cu **ncurses**
+This project implements a **simplified version of the Exploding Kittens game**, written in **C**, using:
+- **client–server architecture**
+- **TCP sockets** for communication
+- **ncurses** for terminal-based user interface
 
-Jocul este gândit pentru **exact 2 jucători** și rulează complet în terminal.
+The game is designed for **exactly 2 players** and runs entirely in the terminal.
 
 ---
 
 ## Build & Run
 
-### Dependențe
+### Dependencies
 
-Proiectul este testat pe Linux (sau WSL).
+The project is tested on Linux (or WSL).
 
 ```bash
 sudo apt-get update
@@ -23,7 +23,7 @@ sudo apt-get install -y build-essential libncurses5-dev libncursesw5-dev
 
 ---
 
-### Compilare server
+### Compile Server
 
 ```bash
 gcc -Wall -pthread -o ek_server \
@@ -35,7 +35,7 @@ common/protocol.c
 
 ---
 
-### Compilare client
+### Compile Client
 
 ```bash
 gcc -Wall -o ek_client \
@@ -49,26 +49,26 @@ common/protocol.c \
 
 ---
 
-### Rulare
+### Run
 
-Pornește mai întâi serverul:
+Start the server first:
 
 ```bash
 ./ek_server 5555
 ```
 
-Dacă nu specifici portul, serverul folosește `12345` implicit.
+If no port is specified, the server uses `12345` by default.
 
-Pornește apoi doi clienți:
+Then start two clients:
 
 ```bash
-./ek_client 127.0.0.1 5555 Ana
-./ek_client 127.0.0.1 5555 Mihai
+./ek_client 127.0.0.1 5555 Alice
+./ek_client 127.0.0.1 5555 Bob
 ```
 
 ---
 
-## Structura proiectului
+## Project Structure
 
 ```txt
 project/
@@ -90,98 +90,98 @@ project/
 
 ---
 
-## Controale client (ncurses)
+## Client Controls (ncurses)
 
-Când este rândul tău:
-- `p` – joacă o carte (introduci indexul din mână)
-- `d` – trage o carte
-- `q` – ieșire din joc
+When it is your turn:
+- `p` – play a card (enter the index from your hand)
+- `d` – draw a card
+- `q` – quit the game
 
-Când nu este rândul tău:
-- doar `q` este activ
+When it is NOT your turn:
+- only `q` is active
 
 ---
 
-## Regulile jocului (implementate)
+## Game Rules (Implemented)
 
 ### Setup
 
-- Jocul pornește automat când sunt conectați 2 jucători
-- Fiecare jucător primește:
-  - 7 cărți random
-  - 1 carte **DEFUSE**
-- În pachet se adaugă:
-  - `N - 1` cărți **Exploding Kitten** (pentru 2 jucători → 1 EK)
-  - restul cărților
-- Pachetul este amestecat
+- The game starts automatically when 2 players are connected
+- Each player receives:
+  - 7 random cards
+  - 1 **DEFUSE** card
+- The deck contains:
+  - `N - 1` **Exploding Kitten** cards (for 2 players → 1 EK)
+  - all remaining cards
+- The deck is shuffled
 
 ---
 
-### Fluxul unei ture
+### Turn Flow
 
-- În mod normal, jucătorul trebuie să tragă **1 carte**
-- Poate juca cărți înainte de tragere
-- Acțiunea `DRAW` finalizează tura, dacă nu apar efecte speciale
+- Normally, the player must draw **1 card**
+- Cards may be played before drawing
+- The `DRAW` action ends the turn unless a special effect occurs
 
 ---
 
 ### Exploding Kitten
 
-- Dacă tragi **Exploding Kitten**:
-  - dacă ai **DEFUSE**:
-    - DEFUSE se consumă automat
-    - trebuie să alegi poziția unde pui EK înapoi în pachet
-  - dacă NU ai DEFUSE:
-    - pierzi jocul
-    - jocul se termină când rămâne un singur jucător în viață
+- When an **Exploding Kitten** is drawn:
+  - if the player has a **DEFUSE**:
+    - DEFUSE is consumed automatically
+    - the player must choose where to place the EK back into the deck
+  - if the player does NOT have a DEFUSE:
+    - the player loses the game
+    - the game ends when only one player remains alive
 
 ---
 
-### Poziționarea EK
+### EK Placement
 
-- Poziția este relativă la pachetul rămas
-- `0` = chiar sus
-- `deck_size` = sub ultima carte
+- The position is relative to the remaining deck
+- `0` = top of the deck
+- `deck_size` = bottom of the deck
 
 ---
 
-## Cărți implementate
+## Implemented Cards
 
 ### DEFUSE
-- Anulează efectul unei cărți Exploding Kitten
+- Cancels the effect of an Exploding Kitten card
 
 ### ATTACK
-- Îți termină tura fără tragere
-- Adversarul primește +2 trageri obligatorii
+- Ends your turn without drawing
+- The opponent must perform +2 mandatory draws
 
 ### SKIP
-- Sari peste o tragere obligatorie
+- Skips one mandatory draw
 
 ### SHUFFLE
-- Amestecă pachetul rămas
+- Shuffles the remaining deck
 
 ### FAVOR
-- Adversarul îți dă o carte random din mână
+- The opponent gives you a random card from their hand
 
 ### SEE THE FUTURE
-- Vezi următoarele până la 3 cărți din pachet
+- View up to the next 3 cards from the deck
 
 ### NOPE
-- Anulează ultima acțiune anulabilă a adversarului
-- Implementat prin restore de snapshot
+- Cancels the opponent’s last cancelable action
+- Implemented via snapshot restore
 
-### Cărți de tip CAT
-- Nu au efect special (doar filler)
+### CAT Cards
+- No special effect (filler cards)
 
 ---
 
-## Protocol de comunicare (overview)
+## Communication Protocol (Overview)
 
-Comunicarea client–server folosește mesaje binare cu:
-- header (tip + lungime)
-- payload specific mesajului
+Client–server communication uses binary messages with:
+- header (type + length)
+- message-specific payload
 
-Mesaje principale:
+Main message types:
 - `MSG_JOIN`
 - `MSG_WAIT`
 - `MSG_MATCH`
@@ -194,24 +194,24 @@ Mesaje principale:
 - `MSG_ERROR`
 - `MSG_QUIT`
 
-Serverul trimite periodic `MSG_VIEW` către ambii jucători pentru sincronizarea stării.
+The server periodically sends `MSG_VIEW` to both players to synchronize game state.
 
 ---
 
-## Limitări
+## Limitations
 
-- Doar **2 jucători**
-- Reguli simplificate față de jocul original
-- Fără combo-uri de pisici
-- Un singur meci simultan
+- Only **2 players**
+- Simplified rules compared to the original game
+- No cat-card combos
+- Only one match at a time
 
 ---
 
-## Scopul proiectului
+## Project Purpose
 
-Proiect educațional care demonstrează:
-- programare în C
-- sockets TCP
-- separare client/server
-- gestionarea stării unui joc multiplayer
-- interfață text cu ncurses
+Educational project demonstrating:
+- C programming
+- TCP socket communication
+- client/server separation
+- multiplayer game state management
+- terminal-based UI with ncurses
